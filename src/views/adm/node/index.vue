@@ -7,6 +7,15 @@
           ><template #icon> <icon-plus /></template
           >{{ $t("adm.addNode") }}</a-button
         >
+        <a-popconfirm
+            :content="t('adm.upgradeTip')"
+            position="bottom"
+            @ok="handleNodeUpgrade(record)"
+        >
+          <a-button type="primary" status="warning"
+            ><template #icon> <icon-thunderbolt /></template
+            >{{ $t("adm.upgradeNode") }}</a-button>
+        </a-popconfirm>
       </template>
       <template #operationBeforeExtend="{ record }">
         <a-link
@@ -46,7 +55,7 @@
             allow-clear
             readonly
           /> -->
-          
+
           <label>{{ $t("adm.shareNode") }}：</label>
           <a-checkbox
             style="width: 24px; margin: 0"
@@ -117,8 +126,6 @@ import admNode from "@/api/adm/admNode";
 import admNodeGroup from "@/api/adm/admNodeGroup";
 import settingConfig from "@/api/setting/config";
 import { Message } from "@arco-design/web-vue";
-import tool from "@/utils/tool";
-import * as common from "@/utils/common";
 import { useI18n } from "vue-i18n";
 
 const { t } = useI18n();
@@ -676,15 +683,15 @@ const formatSeconds = (totalSeconds) => {
       const days = Math.floor(totalSeconds / 86400);
       const hours = Math.floor((totalSeconds % 86400) / 3600);
       const minutes = Math.floor((totalSeconds % 3600) / 60);
-      
+
       let result = '';
       if (days > 0) result += `${days}`+t("adm.day");
       if (hours > 0) result += `${hours}`+t("adm.hour");
       if (minutes > 0) result += `${minutes}`+t("adm.minute");
-      
+
       return result || t("adm.lessThan1Minute");
     };
-    
+
 const newNodeModalVisible = ref(false);
 const newNodeModalData = ref({
   cmd: "",
@@ -713,6 +720,24 @@ const showNewNodeModal = () => {
       newNodeModalData.value.websocket_url = res.data[0].value;
     }
   });
+};
+
+const handleNodeUpgrade = (record) => {
+  const tableInstance = crudRef.value?.tableRef
+  const selectedKeys = tableInstance?.selectedKeys || []
+  if (selectedKeys.length == 0) {
+    Message.error(t("adm.atLeastOneData"));
+    return;
+  }
+  admNode
+    .nodeUpgrade({ ids: selectedKeys })
+    .then((res) => {
+      res.success && Message.success(t("adm.upgradeRequestSuccess"));
+    })
+    .catch((e) => {
+      console.log(e);
+      Message.error(res.message);
+    });
 };
 
 const nodeEnableModalVisible = ref(false);

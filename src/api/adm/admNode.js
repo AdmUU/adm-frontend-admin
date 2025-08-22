@@ -137,5 +137,16 @@ export default {
     })
   },
 
+  /**
+   * 升级节点
+   * @returns
+   */
+  nodeUpgrade (ids) {
+    return request({
+      url: 'adm/node/upgrade',
+      method: 'put',
+      data: ids
+    })
+  },
 
 }
